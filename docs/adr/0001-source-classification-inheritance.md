@@ -54,5 +54,5 @@ The envelope version is part of every event. All events emitted by a 0.2 SDK car
 - Adopters retain responsibility for source-label provenance and complete lineage.
 - The source and output classifications become auditable without retaining raw data.
 - The same explicit taxonomy order is required in both SDKs.
-- Consumers pinned to pre-0.2 closed schemas must update their schema copy before processing events that opt into source-label inheritance.
+- Consumers pinned to pre-0.2 closed schemas must update their schema copy before processing any event emitted by a 0.2 SDK.
 - A future declassification or retroactive reclassification design must be handled separately.
