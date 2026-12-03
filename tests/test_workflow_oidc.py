@@ -2,6 +2,7 @@
 
 import importlib.util
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -124,10 +125,13 @@ class WorkflowOidcTests(unittest.TestCase):
         ci = yaml.safe_load((gate.WORKFLOWS / "ci.yml").read_text(encoding="utf-8"))
         commands = [step.get("run", "") for step in ci["jobs"]["test"]["steps"]]
         self.assertIn("python tools/check_workflow_oidc.py", commands)
+        # The pin is checked against the lock rather than a literal version, so a
+        # PyYAML bump does not have to edit this test as well.
         inputs = (ROOT / "requirements/test.in").read_text(encoding="utf-8")
-        self.assertIn("PyYAML==6.0.3", inputs.splitlines())
+        pinned = re.findall(r"^PyYAML==(\S+)$", inputs, re.MULTILINE)
+        self.assertEqual(len(pinned), 1, "requirements/test.in must pin PyYAML exactly once")
         lock = (ROOT / "requirements/test.txt").read_text(encoding="utf-8")
-        self.assertIn("pyyaml==6.0.3", lock)
+        self.assertEqual(re.findall(r"^pyyaml==(\S+)", lock, re.MULTILINE), pinned)
 
 
 if __name__ == "__main__":
